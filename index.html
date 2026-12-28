@@ -329,6 +329,17 @@ footer{border-top:1px solid var(--line);padding:30px 0;text-align:center;color:v
 .cert .cap h4{font-size:.95rem;margin-bottom:5px;line-height:1.3}
 .cert .cap p{color:var(--muted);font-size:.82rem}
 .zoom{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:.78rem;font-weight:600;color:var(--muted)}
+.hl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:30px}
+@media (max-width:1000px){.hl-grid{grid-template-columns:1fr}}
+.hl{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px 22px;box-shadow:var(--shadow);transition:transform .35s,box-shadow .35s,border-color .35s}
+.hl:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 18px 38px -18px rgba(16,60,48,.32)}
+.hl h4{font-family:Fraunces,Georgia,serif;font-size:1.3rem;font-weight:700;letter-spacing:-.01em}
+.hl p{color:var(--muted);font-size:.92rem;line-height:1.6;flex:1}
+.hl .go{color:var(--accent);font-weight:600;font-size:.9rem}
+.hl:hover .go b{display:inline-block;transform:translateX(4px);transition:transform .3s}
+.pager{display:flex;justify-content:flex-end;margin-top:64px;padding:26px 96px 0 24px;border-top:1px solid var(--line)}
+.pager.center{justify-content:center;padding-right:24px}
+.pager a{text-decoration:none}
 .sk-head{margin-top:54px}
 .sk-head:first-of-type{margin-top:26px}
 .sk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:20px}
@@ -497,6 +508,19 @@ html[data-theme="dark"] #tumour{background:radial-gradient(ellipse at 60% 50%,#1
         <p>I enjoy working across disciplines and learning from people in chemistry, engineering and medicine. I'm always happy to talk about collaborations, new ideas, or simply good science.</p>
       </div>
       <button class="read-more" id="readMore" aria-expanded="false" aria-controls="aboutMore"><span>Read more</span> <b>&darr;</b></button>
+    </div>
+  </div>
+</section>
+
+<!-- HIGHLIGHTS -->
+<section id="highlights" data-page="home">
+  <div class="wrap">
+    <div class="eyebrow reveal">Where to go next</div>
+    <h2 class="reveal">Start here</h2>
+    <div class="hl-grid">
+      <a class="hl reveal" href="#research"><h4>Research</h4><p>Protein-based nanocages built to carry anticancer drugs where they are needed, and the questions I am asking of them.</p><span class="go">See the work <b>&rarr;</b></span></a>
+      <a class="hl reveal" href="#publications"><h4>Publications</h4><p>My paper, and the live record on Google Scholar, ResearchGate and ORCID in one place.</p><span class="go">Read the record <b>&rarr;</b></span></a>
+      <a class="hl reveal" href="#gallery"><h4>Gallery</h4><p>Framed with Scientists, and moments caught at the bench, at workshops and in the hours in between.</p><span class="go">Look around <b>&rarr;</b></span></a>
     </div>
   </div>
 </section>
@@ -813,17 +837,33 @@ const DK=()=>document.documentElement.getAttribute('data-theme')!=='light';
  let tumourStarted=false;
  const current=()=>pageOf[(location.hash||'').replace('#','')]||'home';
  function show(page){
-   let first=true;
+   let first=true,lastOn=null;
    blocks.forEach(b=>{const on=b.dataset.page===page;
      b.style.display=on?(b.tagName==='HEADER'?'flex':'block'):'none';
      b.classList.toggle('page-top',on&&first&&b.tagName!=='HEADER');
      if(on)first=false;
+     if(on)lastOn=b;
      if(on)b.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'))});
+   placePager(page,lastOn);
    navl.forEach(a=>a.classList.toggle('active',pageOf[a.getAttribute('href').slice(1)]===page));
    document.title=page==='home'?TITLES.home:TITLES[page]+' \u00b7 Parag Bashichandra';
    scrollTo({top:0,behavior:'auto'});
    dispatchEvent(new Event('resize'));
    if(page==='research'&&!tumourStarted){tumourStarted=true;const r=document.getElementById('treset');if(r)setTimeout(()=>r.click(),60)}
+ }
+ // a "next page" link at the foot of every page
+ const ORDER=['home','research','publications','journey','skills','updates','gallery','contact'];
+ const LABEL={home:'Home',research:'Research',publications:'Publications',journey:'Journey',skills:'Skills',updates:'Workshops',gallery:'Gallery',contact:'Contact'};
+ const FIRST={};blocks.forEach(b=>{if(!(b.dataset.page in FIRST))FIRST[b.dataset.page]=b});
+ const pager=document.createElement('div');pager.className='wrap pager';
+ const plink=document.createElement('a');plink.className='btn ghost';pager.appendChild(plink);
+ function placePager(page,last){
+   if(!last)return;
+   const i=ORDER.indexOf(page),next=ORDER[(i+1)%ORDER.length];
+   pager.classList.toggle('center',page==='contact');
+   plink.href='#'+FIRST[next].id;
+   plink.innerHTML=next==='home'?'&larr; Back to home':'Next: '+LABEL[next]+' &rarr;';
+   last.appendChild(pager);
  }
  addEventListener('hashchange',()=>show(current()));
  show(current());
